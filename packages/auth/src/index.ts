@@ -1,5 +1,5 @@
 import { createDb } from "@quota/db";
-import * as schema from "@quota/db/schema/auth";
+import { authSchema } from "@quota/db/schema/auth";
 import { env } from "@quota/env/server";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -10,12 +10,64 @@ export function createAuth() {
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: "sqlite",
-
-      schema: schema,
+      schema: authSchema,
     }),
     trustedOrigins: [env.CORS_ORIGIN],
-    emailAndPassword: {
-      enabled: true,
+    socialProviders: {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+      },
+    },
+    user: {
+      fields: {
+        name: "nickname",
+        image: "avatar",
+      },
+      additionalFields: {
+        deviceId: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        timezone: {
+          type: "string",
+          required: false,
+          input: false,
+          defaultValue: "Asia/Taipei",
+        },
+        currency: {
+          type: "string",
+          required: false,
+          input: false,
+          defaultValue: "TWD",
+        },
+        language: {
+          type: "string",
+          required: false,
+          input: false,
+          defaultValue: "zh-TW",
+        },
+        isAnonymous: {
+          type: "boolean",
+          required: false,
+          input: false,
+          defaultValue: false,
+        },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => ({
+            data: {
+              ...user,
+              name: user.name || user.email,
+              isAnonymous: false,
+            },
+          }),
+        },
+      },
     },
     // uncomment cookieCache setting when ready to deploy to Cloudflare using *.workers.dev domains
     // session: {
