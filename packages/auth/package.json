@@ -1,0 +1,24 @@
+{
+  "name": "@quota/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@quota/db": "workspace:*",
+    "@quota/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@quota/config": "workspace:*",
+    "typescript": "^5"
+  }
+}
